@@ -1,0 +1,45 @@
+server:
+  port: 8080                       # the gateway is the single public entry point
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        # /api/users/**  ->  user-service (/users/**)
+        - id: user-service
+          uri: http://user-service:8081
+          predicates:
+            - Path=/api/users/**
+          filters:
+            - StripPrefix=1        # drop the leading "/api" before forwarding
+
+        # /api/products/**  ->  product-service (/products/**)
+        - id: product-service
+          uri: http://product-service:8082
+          predicates:
+            - Path=/api/products/**
+          filters:
+            - StripPrefix=1
+
+        # /api/orders/**  ->  order-service (/orders/**)
+        - id: order-service
+          uri: http://order-service:8083
+          predicates:
+            - Path=/api/orders/**
+          filters:
+            - StripPrefix=1
+
+# Expose the same Actuator endpoints as the other services.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,gateway
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  tracing:
+    sampling:
+      probability: 1.0             # trace every request so traceId flows to all services

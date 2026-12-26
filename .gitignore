@@ -1,0 +1,41 @@
+# ===== Build output =====
+target/
+build/
+*.jar
+*.war
+*.class
+
+# ===== Node / frontend =====
+node_modules/
+frontend/dist/
+.vite/
+npm-debug.log*
+
+# ===== Logs =====
+*.log
+logs/
+
+# ===== IDE / editor =====
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+*.swp
+*~
+
+# ===== OS junk =====
+.DS_Store
+Thumbs.db
+
+# ===== Maven wrapper (keep pom.xml, ignore local caches) =====
+.mvn/wrapper/maven-wrapper.jar
+
+# ===== Env / secrets (safety) =====
+.env
+*.env
+
+# ===== Local machine / Java-env helper scripts (not part of the project) =====
+*.ps1
+system_path_backup_*.txt

@@ -1,0 +1,45 @@
+# =========================================================================
+# This file describes the DESIRED STATE for our service in Kubernetes.
+# It has TWO parts, separated by "---":
+#   1) A Deployment  -> keeps N copies (pods) of our container running
+#   2) A Service     -> gives those pods one stable network address
+#
+# Apply it with:   kubectl apply -f hello-deployment.yaml
+# =========================================================================
+
+# ---------- PART 1: The Deployment ----------
+apiVersion: apps/v1
+kind: Deployment              # "I am describing a Deployment"
+metadata:
+  name: hello-deployment      # the name of this deployment
+spec:
+  replicas: 2                 # DESIRED STATE: always keep 2 pods running
+  selector:
+    matchLabels:
+      app: hello-service      # this deployment manages pods with this label
+  template:                   # the "blueprint" for each pod it creates
+    metadata:
+      labels:
+        app: hello-service    # each pod gets this label
+    spec:
+      containers:
+        - name: hello-service
+          image: hello-service:1.0        # the image YOU built in Concept 4
+          imagePullPolicy: IfNotPresent   # use the local image; don't pull from internet
+          ports:
+            - containerPort: 8080          # the port our app listens on inside the pod
+
+---
+# ---------- PART 2: The Service ----------
+apiVersion: v1
+kind: Service                 # "I am describing a Service"
+metadata:
+  name: hello-service         # the stable name other things use to reach us
+spec:
+  type: NodePort              # expose it outside the cluster (reachable from your laptop)
+  selector:
+    app: hello-service        # send traffic to pods with this label (our 2 pods)
+  ports:
+    - port: 80                # the service's own port (inside the cluster)
+      targetPort: 8080        # forward to the container's port 8080
+      nodePort: 30080         # the port on your laptop -> http://localhost:30080

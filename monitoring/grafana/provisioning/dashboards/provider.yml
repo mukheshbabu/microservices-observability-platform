@@ -1,0 +1,17 @@
+# =========================================================================
+# Tells Grafana, on startup, to load any dashboard JSON files it finds in
+# the folder below — so our dashboard appears automatically (no clicking).
+# The whole provisioning folder is already mounted into the Grafana container.
+# =========================================================================
+apiVersion: 1
+
+providers:
+  - name: 'microservices-dashboards'
+    orgId: 1
+    folder: 'Microservices'        # the folder they appear under in the Grafana UI
+    type: file
+    disableDeletion: false
+    editable: true                 # allow editing in the UI (changes won't persist restarts)
+    options:
+      # Grafana watches this folder for *.json dashboard files.
+      path: /etc/grafana/provisioning/dashboards/json

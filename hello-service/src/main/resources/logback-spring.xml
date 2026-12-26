@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Logging config for our service.
+  - Keeps the normal colored console logs.
+  - ALSO ships every log line to Logstash (TCP) as JSON, for the ELK stack.
+-->
+<configuration>
+
+    <!-- Reuse Spring Boot's default console logging. -->
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+
+    <!-- Appender that sends logs to Logstash over TCP as JSON. -->
+    <appender name="LOGSTASH" class="net.logstash.logback.appender.LogstashTcpSocketAppender">
+        <!-- "logstash" is the container name on our Docker network; 5000 is its input port. -->
+        <destination>logstash:5000</destination>
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder"/>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="LOGSTASH"/>
+    </root>
+
+</configuration>

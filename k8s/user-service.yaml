@@ -1,0 +1,62 @@
+# =========================================================================
+# user-service on Kubernetes: a Deployment (runs the pods) + a Service
+# (stable internal address). This is a LEAF service, only used inside the
+# cluster, so its Service is ClusterIP (not exposed to your laptop).
+#
+# Apply everything:  kubectl apply -f k8s/
+# =========================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-service
+  labels:
+    app: user-service
+spec:
+  replicas: 1                       # keep 1 pod running (change with `kubectl scale`)
+  selector:
+    matchLabels:
+      app: user-service
+  template:
+    metadata:
+      labels:
+        app: user-service
+    spec:
+      containers:
+        - name: user-service
+          image: user-service:1.0          # the local image we tagged
+          imagePullPolicy: IfNotPresent     # use local image; don't pull from a registry
+          ports:
+            - containerPort: 8081
+          env:
+            # Make the JVM respect the container memory limit below.
+            - name: JAVA_TOOL_OPTIONS
+              value: "-XX:MaxRAMPercentage=70.0"
+          resources:
+            requests:                       # what the pod is guaranteed
+              memory: "256Mi"
+              cpu: "100m"
+            limits:                         # the pod can't exceed this
+              memory: "512Mi"
+          # ---- Health probes: how K8s knows the pod's state ----
+          startupProbe:                     # give Spring Boot time to boot (up to 150s)
+            httpGet: { path: /actuator/health, port: 8081 }
+            failureThreshold: 30
+            periodSeconds: 5
+          readinessProbe:                   # only send traffic once this passes
+            httpGet: { path: /actuator/health, port: 8081 }
+            periodSeconds: 10
+          livenessProbe:                    # restart the pod if this fails
+            httpGet: { path: /actuator/health, port: 8081 }
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: user-service                 # DNS name inside the cluster: http://user-service:8081
+spec:
+  type: ClusterIP                    # internal only (default)
+  selector:
+    app: user-service                # route to pods with this label
+  ports:
+    - port: 8081                     # the service port (what callers use)
+      targetPort: 8081               # the container port to forward to

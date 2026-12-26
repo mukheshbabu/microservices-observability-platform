@@ -1,0 +1,15 @@
+# =========================================================================
+# This tells Grafana, on startup, to automatically add Prometheus as a
+# "data source" — so we don't have to configure it by hand in the UI.
+# =========================================================================
+apiVersion: 1
+
+datasources:
+  - name: Prometheus              # the name shown in Grafana
+    uid: prometheus               # fixed id so provisioned dashboards can reference it
+    type: prometheus              # the kind of data source
+    access: proxy                 # Grafana's server fetches the data (recommended)
+    # 'prometheus' is the service name in docker-compose; Docker's internal DNS
+    # resolves it to the Prometheus container on its port 9090.
+    url: http://prometheus:9090
+    isDefault: true               # use this data source by default
